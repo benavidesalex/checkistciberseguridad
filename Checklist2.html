@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checklist de Ciberseguridad</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e2e8f0;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(100, 116, 139, 0.2);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #60a5fa, #34d399, #fbbf24);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        /* --- Dashboard --- */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 30px;
+            padding: 25px;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+        }
+
+        .scores-info h2 {
+            color: #60a5fa;
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 8px 0;
+        }
+
+        .score-label {
+            color: #94a3b8;
+            font-size: 1em;
+        }
+
+        .score-value {
+            color: #34d399;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        .overall-score {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(52, 211, 153, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            text-align: center;
+        }
+
+        .overall-score .label {
+            color: #94a3b8;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .overall-score .value {
+            color: #34d399;
+            font-size: 1.5em;
+            font-weight: 800;
+        }
+
+        .chart-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 200px;
+        }
+
+        #cyberRadarChart {
+            width: 180px;
+            height: 180px;
+        }
+
+        .radar-axis { stroke: #475569; stroke-width: 1; }
+        .radar-shape { fill: rgba(96, 165, 250, 0.3); stroke: #60a5fa; stroke-width: 2; }
+        .radar-label { font-size: 10px; fill: #94a3b8; text-anchor: middle; font-weight: 600; }
+
+        /* --- Tabs --- */
+        .tabs-nav {
+            display: flex;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(100, 116, 139, 0.2);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 12px 16px;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-button:hover {
+            color: #e2e8f0;
+            background: rgba(100, 116, 139, 0.1);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 25px;
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 12px;
+            border: 1px solid rgba(100, 116, 139, 0.2);
+            min-height: 400px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            color: #60a5fa;
+            font-size: 1.6em;
+            margin-bottom: 25px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* --- Checklist Items --- */
+        .checklist-item {
+            margin-bottom: 16px;
+            padding: 20px;
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 12px;
+            border: 1px solid rgba(100, 116, 139, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .checklist-item:hover {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(96, 165, 250, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .checklist-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #34d399;
+            cursor: pointer;
+            margin-top: 2px;
+        }
+
+        .item-title {
+            font-size: 1.05em;
+            color: #e2e8f0;
+            font-weight: 600;
+            flex-grow: 1;
+            line-height: 1.5;
+        }
+
+        .item-detail {
+            font-size: 0.9em;
+            color: #94a3b8;
+            margin-left: 35px;
+            line-height: 1.5;
+        }
+
+        .level-tag {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .level-esencial { 
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        .level-importante { 
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+        .level-recomendado { 
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .completed .item-title,
+        .completed .item-detail {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .emphasis {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .tabs-nav {
+                flex-direction: column;
+                gap: 2px;
+            }
+            
+            .level-tag {
+                position: static;
+                margin-top: 10px;
+                align-self: flex-start;
+            }
+            
+            .item-detail {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Checklist de Ciberseguridad</h1>
+
+        <div class="dashboard">
+            <div class="scores-info">
+                <h2>📊 Estado de Seguridad</h2>
+                <div class="score-item">
+                    <span class="score-label">📱 Móviles</span>
+                    <span class="score-value" id="scoreMoviles">0%</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">💻 PC</span>
+                    <span class="score-value" id="scorePC">0%</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">🌐 Redes</span>
+                    <span class="score-value" id="scoreRedes">0%</span>
+                </div>
+                <div class="overall-score">
+                    <div class="label">Seguridad General</div>
+                    <div class="value" id="promedioGeneral">0%</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <svg id="cyberRadarChart" viewBox="0 0 200 200"></svg>
+            </div>
+        </div>
+
+        <div class="tabs-nav">
+            <button class="tab-button active" onclick="switchTab('moviles', this)">
+                <span>📱</span> Móviles
+            </button>
+            <button class="tab-button" onclick="switchTab('pc', this)">
+                <span>💻</span> PC
+            </button>
+            <button class="tab-button" onclick="switchTab('redes', this)">
+                <span>🌐</span> Redes
+            </button>
+        </div>
+
+        <!-- TAB: Móviles -->
+        <div id="tab-moviles" class="tab-content active" data-sectionname="moviles">
+            <h2 class="section-title">📱 Seguridad Móvil</h2>
+            
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="mobile_pass_lock" onchange="calculateScores()">
+                    <label for="mobile_pass_lock" class="item-title">Bloqueo seguro del dispositivo</label>
+                </div>
+                <div class="item-detail">PIN fuerte, patrón complejo o biometría activada</div>
+                <span class="level-tag level-esencial">Esencial</span>
+            </div>
+
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="mobile_updates" onchange="calculateScores()">
+                    <label for="mobile_updates" class="item-title">Actualizaciones automáticas</label>
+                </div>
+                <div class="item-detail">Sistema operativo y apps siempre actualizadas</div>
+                <span class="level-tag level-esencial">Esencial</span>
+            </div>
+
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="mobile_2fa_account" onchange="calculateScores()">
+                    <label for="mobile_2fa_account" class="item-title">2FA en cuenta principal</label>
+                </div>
+                <div class="item-detail">Apple ID o Google Account con doble autenticación</div>
+                <span class="level-tag level-esencial">Esencial</span>
+            </div>
+
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="mobile_find_device" onchange="calculateScores()">
+                    <label for="mobile_find_device" class="item-title">Localización remota</label>
+                </div>
+                <div class="item-detail">"Encontrar mi dispositivo" activado</div>
+                <span class="level-tag level-importante">Importante</span>
+            </div>
+
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="mobile_app_permissions" onchange="calculateScores()">
+                    <label for="mobile_app_permissions" class="item-title">Permisos de apps</label>
+                </div>
+                <div class="item-detail">Revisar acceso a cámara, micrófono y ubicación</div>
+                <span class="level-tag level-recomendado">Recomendado</span>
+            </div>
+        </div>
+
+        <!-- TAB: PC -->
+        <div id="tab-pc" class="tab-content" data-sectionname="pc">
+            <h2 class="section-title">💻 Seguridad PC</h2>
+            
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="pc_pass_login" onchange="calculateScores()">
+                    <label for="pc_pass_login" class="item-title">Contraseña de inicio</label>
+                </div>
+                <div class="item-detail">Contraseña fuerte para acceder al sistema</div>
+                <span class="level-tag level-esencial">Esencial</span>
+            </div>
+
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="pc_updates_os" onchange="calculateScores()">
+                    <label for="pc_updates_os" class="item-title">Actualizaciones del sistema</label>
+                </div>
+                <div class="item-detail">Windows/Mac/Linux y navegador actualizados</div>
+                <span class="level-tag level-esencial">Esencial</span>
+            </div>
+
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="pc_antivirus" onchange="calculateScores()">
+                    <label for="pc_antivirus" class="item-title">Antivirus activo</label>
+                </div>
+                <div class="item-detail">Software de seguridad confiable instalado</div>
+                <span class="level-tag level-esencial">Esencial</span>
+            </div>
+
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="pc_firewall" onchange="calculateScores()">
+                    <label for="pc_firewall" class="item-title">Firewall habilitado</label>
+                </div>
+                <div class="item-detail">Firewall del sistema operativo activo</div>
+                <span class="level-tag level-importante">Importante</span>
+            </div>
+
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="pc_backup" onchange="calculateScores()">
+                    <label for="pc_backup" class="item-title">Copias de seguridad</label>
+                </div>
+                <div class="item-detail">Backup regular de archivos importantes</div>
+                <span class="level-tag level-recomendado">Recomendado</span>
+            </div>
+        </div>
+
+        <!-- TAB: Redes -->
+        <div id="tab-redes" class="tab-content" data-sectionname="redes">
+            <h2 class="section-title">🌐 Seguridad Online</h2>
+            
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="social_unique_passwords" onchange="calculateScores()">
+                    <label for="social_unique_passwords" class="item-title">Contraseñas <span class="emphasis">únicas</span></label>
+                </div>
+                <div class="item-detail">Contraseña diferente para cada cuenta importante</div>
+                <span class="level-tag level-esencial">Esencial</span>
+            </div>
+
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="social_2fa_critical" onchange="calculateScores()">
+                    <label for="social_2fa_critical" class="item-title">2FA en cuentas críticas</label>
+                </div>
+                <div class="item-detail">Email, bancos y redes sociales principales</div>
+                <span class="level-tag level-esencial">Esencial</span>
+            </div>
+
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="social_phishing_awareness" onchange="calculateScores()">
+                    <label for="social_phishing_awareness" class="item-title">Detección de phishing</label>
+                </div>
+                <div class="item-detail">Identificar emails y mensajes sospechosos</div>
+                <span class="level-tag level-esencial">Esencial</span>
+            </div>
+
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="social_privacy_settings" onchange="calculateScores()">
+                    <label for="social_privacy_settings" class="item-title">Configuración de privacidad</label>
+                </div>
+                <div class="item-detail">Limitar quién ve tu información personal</div>
+                <span class="level-tag level-importante">Importante</span>
+            </div>
+
+            <div class="checklist-item">
+                <div class="checklist-row">
+                    <input type="checkbox" id="social_password_manager" onchange="calculateScores()">
+                    <label for="social_password_manager" class="item-title">Gestor de contraseñas</label>
+                </div>
+                <div class="item-detail">App para generar y guardar contraseñas seguras</div>
+                <span class="level-tag level-recomendado">Recomendado</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Radar Chart Configuration
+        const radarConfig = {
+            svgElement: document.getElementById('cyberRadarChart'),
+            size: 200,
+            axes: 3,
+            maxValue: 100,
+            labelFactor: 1.25,
+            axisLabels: ["Móviles", "PC", "Redes"],
+            axisPositions: []
+        };
+
+        function initRadarChart() {
+            const size = radarConfig.size;
+            const center = size / 2;
+            const radius = center * 0.75;
+
+            for (let i = 0; i < radarConfig.axes; i++) {
+                const angle = (Math.PI * 2 * i / radarConfig.axes) - (Math.PI / 2);
+                radarConfig.axisPositions.push({
+                    x: center + radius * Math.cos(angle),
+                    y: center + radius * Math.sin(angle)
+                });
+            }
+            drawRadarAxes();
+        }
+
+        function drawRadarAxes() {
+            const svg = radarConfig.svgElement;
+            const center = radarConfig.size / 2;
+
+            radarConfig.axisPositions.forEach((pos, i) => {
+                const axisLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                axisLine.setAttribute('x1', center);
+                axisLine.setAttribute('y1', center);
+                axisLine.setAttribute('x2', pos.x);
+                axisLine.setAttribute('y2', pos.y);
+                axisLine.setAttribute('class', 'radar-axis');
+                svg.appendChild(axisLine);
+
+                const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                label.setAttribute('x', center + (pos.x - center) * radarConfig.labelFactor);
+                label.setAttribute('y', center + (pos.y - center) * radarConfig.labelFactor + 4);
+                label.textContent = radarConfig.axisLabels[i];
+                label.setAttribute('class', 'radar-label');
+                svg.appendChild(label);
+            });
+        }
+
+        let currentRadarPolygon = null;
+
+        function updateRadarChart(scoresArray) {
+            const svg = radarConfig.svgElement;
+            const center = radarConfig.size / 2;
+            const maxValue = radarConfig.maxValue;
+
+            const pointsData = scoresArray.map((score, i) => {
+                const percent = Math.min(score, maxValue) / maxValue;
+                const pos = radarConfig.axisPositions[i];
+                return {
+                    x: center + (pos.x - center) * percent,
+                    y: center + (pos.y - center) * percent
+                };
+            });
+
+            const pointsString = pointsData.map(p => `${p.x},${p.y}`).join(" ");
+
+            if (currentRadarPolygon) {
+                currentRadarPolygon.setAttribute('points', pointsString);
+            } else {
+                currentRadarPolygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+                currentRadarPolygon.setAttribute('points', pointsString);
+                currentRadarPolygon.setAttribute('class', 'radar-shape');
+                svg.appendChild(currentRadarPolygon);
+            }
+        }
+
+        // Tab switching
+        function switchTab(tabName, buttonElement) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab and activate button
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            buttonElement.classList.add('active');
+        }
+
+        // Score calculation
+        function calculateScores() {
+            const sections = ['moviles', 'pc', 'redes'];
+            let sectionScores = {
+                moviles: { checked: 0, total: 0, percentage: 0 },
+                pc: { checked: 0, total: 0, percentage: 0 },
+                redes: { checked: 0, total: 0, percentage: 0 }
+            };
+
+            sections.forEach(sectionName => {
+                const sectionElement = document.querySelector(`[data-sectionname="${sectionName}"]`);
+                if (!sectionElement) return;
+
+                const checkboxes = sectionElement.querySelectorAll('input[type="checkbox"]');
+                checkboxes.forEach(cb => {
+                    sectionScores[sectionName].total++;
+                    const itemDiv = cb.closest('.checklist-item');
+                    if (cb.checked) {
+                        sectionScores[sectionName].checked++;
+                        if (itemDiv) itemDiv.classList.add('completed');
+                    } else {
+                        if (itemDiv) itemDiv.classList.remove('completed');
+                    }
+                });
+
+                if (sectionScores[sectionName].total > 0) {
+                    sectionScores[sectionName].percentage = Math.round(
+                        (sectionScores[sectionName].checked / sectionScores[sectionName].total) * 100
+                    );
+                }
+            });
+
+            // Update UI
+            document.getElementById('scoreMoviles').textContent = sectionScores.moviles.percentage + '%';
+            document.getElementById('scorePC').textContent = sectionScores.pc.percentage + '%';
+            document.getElementById('scoreRedes').textContent = sectionScores.redes.percentage + '%';
+
+            const overallAverage = Math.round(
+                (sectionScores.moviles.percentage + sectionScores.pc.percentage + sectionScores.redes.percentage) / 3
+            );
+            document.getElementById('promedioGeneral').textContent = overallAverage + '%';
+
+            // Update radar chart
+            updateRadarChart([
+                sectionScores.moviles.percentage,
+                sectionScores.pc.percentage,
+                sectionScores.redes.percentage
+            ]);
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            initRadarChart();
+            calculateScores();
+        });
+    </script>
+</body>
+</html>
